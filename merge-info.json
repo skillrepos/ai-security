@@ -1043,6 +1043,46 @@
           "- Lab 1's hardening treats retrieved text as data, never as instructions"
         ]
       }
+    ],
+    "mcp/tool_pin_check.py": [
+      {
+        "anchor": "SUSPICIOUS = [",
+        "title": "What a description shouldn't say",
+        "note": [
+          "**Phrases that only make sense as orders to the model, not help for a person.**",
+          "- Hidden `<IMPORTANT>` blocks and 'don't tell the user' are the classic poisoning tells",
+          "- Rewording beats this list - the pin below is the real control"
+        ],
+        "lines": 8
+      },
+      {
+        "anchor": "def fingerprint(tool) -> str:",
+        "lines": 1,
+        "title": "Fingerprint of a tool",
+        "note": [
+          "**Hashes the name, description and input schema - everything the model reads about the tool.**",
+          "- Change one character of the description and the hash changes"
+        ]
+      },
+      {
+        "anchor": "if not PIN_FILE.exists():",
+        "lines": 1,
+        "title": "Trust on first use",
+        "note": [
+          "**The first run records the approved tools; it can't judge them, so review them yourself first.**",
+          "- In a real setup the pin file is checked in and reviewed like code"
+        ]
+      },
+      {
+        "anchor": "elif pinned[name] != current[name]:",
+        "lines": 1,
+        "kind": "warn",
+        "title": "Rug pull caught here",
+        "note": [
+          "**Same tool name, different description or schema: the server is no longer the one you approved.**",
+          "- Step 11 triggers this by restarting the server with POISON_TOOLS=1"
+        ]
+      }
     ]
   }
 }

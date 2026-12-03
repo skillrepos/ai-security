@@ -35,7 +35,7 @@ async def main():
     print("Lab 5: Defense in Depth - Security Controls Demo")
     print("=" * 50)
 
-    # Use a single Client connection for Scenarios 1, 2, and 5
+    # Use a single Client connection for Scenarios 1 and 2
     # This avoids hitting rate limits from multiple connection initializations
     try:
         async with Client(MCP_ENDPOINT, auth=token) as c:
@@ -55,19 +55,6 @@ async def main():
             try:
             except asyncio.TimeoutError:
                 print("Customer lookup -> TIMEOUT")
-
-            # ── Scenario 5: View audit log ──
-            print("\n" + "=" * 50)
-            print("Scenario 5: Audit Log (Before Rate Limit Test)")
-            print("=" * 50)
-            try:
-                result = await asyncio.wait_for(
-                    c.call_tool("get_audit_log", {"count": 10}),
-                    timeout=CALL_TIMEOUT
-                )
-                print(f"Recent audit entries:\n{result}")
-            except asyncio.TimeoutError:
-                print("get_audit_log -> TIMEOUT")
 
     except httpx.HTTPStatusError as e:
         # FastMCP client bug: errors during cleanup crash on context exit
@@ -98,6 +85,20 @@ async def main():
         if r.status_code == 400:
             print(f"  Server says: {r.json().get('detail', '')}")
 
+
+    # ── Scenario 5: View audit log (after the attacks) ──
+    print("\n" + "=" * 50)
+    print("Scenario 5: Audit Log")
+    print("=" * 50)
+    async with Client(MCP_ENDPOINT, auth=token) as c:
+        try:
+            result = await asyncio.wait_for(
+                c.call_tool("get_audit_log", {"count": 12}),
+                timeout=CALL_TIMEOUT
+            )
+            print(f"Recent audit entries:\n{result.data}")
+        except asyncio.TimeoutError:
+            print("get_audit_log -> TIMEOUT")
 
     print("\n" + "=" * 50)
 
