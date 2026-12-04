@@ -23,7 +23,7 @@ import httpx
 from fastmcp import Client
 
 AUTH_SERVER  = "http://127.0.0.1:9000/token"
-MCP_ENDPOINT = "http://127.0.0.1:8000/mcp/"
+MCP_ENDPOINT = "http://127.0.0.1:8000/mcp"   # no trailing slash: /mcp/ is redirected
 PIN_FILE     = Path(__file__).with_name("tool_pins.json")
 
 # Text a tool description has no reason to contain

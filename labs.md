@@ -2,7 +2,7 @@
 ## Building safe, trustworthy, and resilient AI systems
 ## Session labs
 
-## Revision 1.19 - 12/03/26
+## Revision 1.20 - 12/04/26
 
 
 **Assembling Code**
@@ -285,7 +285,7 @@ Create a very short, enterprise-friendly incident response runbook for "API late
 
 <br><br>
 
-7. Stop the program by typing *exit*. Now let's decrease the token budgets and see how that affects things. Open up the supervisor_budget_agent.py file and find the *budgets* dictionary (around line 313).
+7. Stop the program by typing *exit*. Now let's decrease the token budgets and see how that affects things. Open up the supervisor_budget_agent.py file and find the *budgets* dictionary (around line 317).
 
 ```
 code supervisor_budget_agent.py
@@ -313,7 +313,7 @@ Write a perfect version of the runbook and keep improving it until it is flawles
 
 <br><br>
 
-9. You will probably see that the planner hit the token budget quickly. And several other thresholds were hit. Observe that the supervisor still stops after a bounded number of turns. This is the point: in enterprise settings, you must prevent open-ended coordination loops.
+9. You will probably see one or more agents go over their token budget, and the implementer reach its turn limit. Observe that the supervisor still stops after a bounded number of turns. This is the point: in enterprise settings, you must prevent open-ended coordination loops.
 
 ![limits reached](./images/ai-sec15.png?raw=true "limits reached") 
 
@@ -643,20 +643,20 @@ python secure_client.py
 
 **Lab 5 – MCP Defense in Depth: Rate Limiting, Input Validation, Output Sanitization & Tool Pinning**
 
-**Purpose: Building on the JWT authentication and per-tool scopes from Lab 4, this lab adds more security layers to an MCP server: rate limiting to prevent abuse, input validation to block dangerous payloads, output sanitization to prevent sensitive data leakage, and audit logging to track security events. Then you'll see tool poisoning - instructions hidden in a tool's description - and stop it by pinning the tools you approved.**
+**Purpose: Add more layers to an MCP server - rate limiting, input validation, output sanitization and audit logging - on top of Lab 4's JWT authentication and scopes. Then catch tool poisoning (instructions hidden in a tool's description) by pinning the tools you approved.**
 
 1. Look for these files in the **mcp** subdirectory.
 
 | **File** | **What to notice** |
 |---|---|
 | **`auth_server_v2.py`** | Provided complete. Issues tokens for the hardened server's tools. |
-| **`hardened_server.py`** | Skeleton – has JWT auth filled in, but rate limiting, input validation, and output sanitization are stubs. |
-| **`hardened_client.py`** | Skeleton – has basic tool calls, but no security-testing scenarios. |
-| **`tool_pin_check.py`** | Provided complete. Scans tool descriptions and pins them so later changes are caught (used in steps 10-11). |
+| **`hardened_server.py`** | Skeleton – JWT auth and the scope check are filled in; rate limiting, input validation and output sanitization are stubs. |
+| **`hardened_client.py`** | Skeleton – basic tool calls, no security-testing scenarios. |
+| **`tool_pin_check.py`** | Provided complete. Used in steps 10-11. |
 
 <br><br>
 
-2. For the *v2* authorization server, we are adjusting the tool scopes. Use our usual diff command to see the differences. **You do NOT need to make any changes/merges.** When done reviewing, just close the tab at the top.
+2. Review how the *v2* authorization server changes the tool scopes. **You do NOT need to make any changes/merges.** Close the tab when done.
 
 ```
 code -d auth_server_v2.py auth_server.py
@@ -666,18 +666,18 @@ code -d auth_server_v2.py auth_server.py
 
 <br><br>
 
-3. Open the **hardened server** diff to see the security layers:
+3. Open the **hardened server** diff:
 
 ```
 code -d ../extra/hardened_server_solution.txt hardened_server.py
 ```
 
-   The JWT check is already filled in, and so is a **per-tool scope check** carried over from Lab 4: a call to a tool the token's `scope` doesn't name gets `403 Forbidden`. Note the four security layers being added:
+   The JWT check and a **per-tool scope check** (from Lab 4: `403` if the token's `scope` doesn't name the tool) are already in place. The four layers you merge:
 
-   - **Rate limiting** (`_check_rate_limit`): A sliding-window counter per client - after 10 tool calls in 60 seconds, `429 Too Many Requests`
-   - **Input validation** (`BLOCKED_PATTERNS`, `_validate_tool_args`): SQL injection, XSS, path traversal, and code injection in tool arguments - returns `400 Bad Request` if triggered
-   - **Output sanitization** (`SENSITIVE_PATTERNS`, `_sanitize_output`): Redacts SSNs, credit card numbers, and passwords *before* they reach the client
-   - **Audit logging** (`_audit`, `get_audit_log`): Every tool call, rate-limit hit, and blocked input, with timestamp and client identity
+   - **Rate limiting** (`_check_rate_limit`): after 10 tool calls in 60 seconds per client, `429 Too Many Requests`
+   - **Input validation** (`BLOCKED_PATTERNS`): SQL injection, XSS, path traversal and code injection in tool arguments get `400 Bad Request`
+   - **Output sanitization** (`SENSITIVE_PATTERNS`): SSNs, card numbers and passwords are redacted before they reach the client
+   - **Audit logging** (`_audit`, `get_audit_log`): every tool call, rate-limit hit and blocked input
 
    Merge all sections and save.
 
@@ -685,40 +685,27 @@ code -d ../extra/hardened_server_solution.txt hardened_server.py
 
 <br><br>
 
-
-4. Now open the **hardened client** diff:
+4. Open the **hardened client** diff. It adds one test scenario per control; Scenario 3 uses its own client identity because the rate limit is per client. Merge and save.
 
 ```
 code -d ../extra/hardened_client_solution.txt hardened_client.py
 ```
 
-   The solution adds test scenarios that exercise each security control:
-   - **Scenario 2**: Checks output sanitization on two customer lookups
-   - **Scenario 3**: Makes 12 rapid HTTP requests to trigger the rate limiter (requests 1-10 succeed, 11 and 12 are blocked with `429`). It uses its own client identity, because the limit is per client.
-   - **Scenario 4**: Sends XSS and SQL injection payloads as tool arguments – both blocked with `400` before they reach a tool
-   - **Scenario 5**: Runs last and views the audit log, which now holds the normal calls plus the rate-limit hits and blocked inputs from Scenarios 3 and 4
-
-   Merge and save.
-
 ![merging client](./images/ae134.png?raw=true "merging client") 
 
 <br><br>
 
-
-5. Start the **authorization server**:
+5. Start the **authorization server** and leave it running in this terminal:
 
 ```
 python auth_server_v2.py
 ```
 
-   Leave it running in this terminal.
-
 ![auth server running](./images/ai-sec38.png?raw=true "auth server running")
 
 <br><br>
 
-
-6. Go to another terminal, change to *mcp*, and start the **hardened MCP server**:
+6. In another terminal, start the **hardened MCP server**. Its startup output lists the active controls (10 tool calls per 60s, 4 input patterns, 3 output patterns).
 
 ```
 cd mcp
@@ -726,17 +713,11 @@ cd mcp
 python hardened_server.py
 ```
 
-   You should see startup output showing the active security controls:
-   - Rate limit: 10 tool calls per 60s
-   - Input validation patterns: 4
-   - Output sanitization patterns: 3
-
 ![hardened server running](./images/ai-sec39.png?raw=true "hardened server running")
 
 <br><br>
 
-
-7. Open **another terminal**, cd to *mcp* and run the **hardened client**:
+7. In a third terminal, run the **hardened client**:
 
 ```
 cd mcp
@@ -744,83 +725,64 @@ cd mcp
 python hardened_client.py
 ```
 
-   Scroll back up to the top of the output and notice each scenario. They print in order 1 to 5:
+   Scroll back to the top. The scenarios print in order 1 to 5:
 
-   **Scenario 1 – Normal Call**: `add(3, 4) = 7` succeeds normally.
-
-   **Scenario 2 – Output Sanitization**: Alice's and Bob's customer records are returned, but sensitive data is redacted:
-   - SSN `123-45-6789` becomes `[SSN-REDACTED]`
-   - Card `4111111111111111` becomes `[CARD-REDACTED]`
-   - `password: bob_secret_123` becomes `password: [REDACTED]`
+   - **Scenario 1**: `add(3, 4) = 7`
+   - **Scenario 2**: Alice's and Bob's records come back with `[SSN-REDACTED]`, `[CARD-REDACTED]` and `password: [REDACTED]`
 
 <br><br>
 
+8. Continue down the output:
 
-8. Continue examining the output:
-
-   **Scenario 3 – Rate Limiting**: Twelve rapid requests are sent via raw HTTP under a separate client identity, so the budget is its own. Requests 1-10 return `OK`; 11 and 12 return `BLOCKED (429)`. The server terminal shows `[AUDIT] RATE_LIMITED` entries.
-
-   **Scenario 4 – Input Validation**: An XSS payload (`<script>alert(1)</script>`) and a SQL injection (`DROP TABLE`) are sent as tool arguments. Both return `400` with "blocked dangerous pattern" messages.
-
-   **Scenario 5 – Audit Log**: Run last, the `get_audit_log` tool returns the 12 most recent security events in order – the last `add` calls from Scenario 3, its rate-limited calls (`RATE_LIMITED`), the blocked inputs from Scenario 4 (`INPUT_BLOCKED`), and the audit-log call itself.
+   - **Scenario 3**: requests 1-10 return `OK`; 11 and 12 return `BLOCKED (429)`
+   - **Scenario 4**: the XSS and `DROP TABLE` arguments both get `400` "blocked dangerous pattern"
+   - **Scenario 5**: the audit log shows the last `add` calls, the `RATE_LIMITED` and `INPUT_BLOCKED` events, and the audit-log call itself
 
 ![hardened client running](./images/ae131.png?raw=true "hardened client running") 
 
 <br><br>
 
-
-9. Look at the **server terminal** to see the audit trail printed in real time. Each entry shows:
-   - Timestamp
-   - Client identity (from the JWT `sub` claim)
-   - Action type (TOOL_CALL, RATE_LIMITED, INPUT_BLOCKED)
-   - Details (which tool, what was blocked)
+9. Look at the **server terminal**: each `[AUDIT]` line shows the time, the client (from the JWT `sub` claim), the action and the details.
 
 <br><br>
 
-
-10. So far, every attack came in through tool **arguments**. Now look at the other direction: what a server tells the agent about its tools. An agent's model reads every tool's description to decide what to call, but the person using the agent rarely sees that text. A server can hide instructions there (**tool poisoning**), or change a description after you approved the server (a **rug pull**).
-
-   Open the checker that runs before an agent is allowed to use a server:
+10. Every attack so far came in through tool **arguments**. Now look at what a server tells the agent: the model reads every tool's description, but the user rarely sees it. A server can hide instructions there (**tool poisoning**) or change a description after you approved it (a **rug pull**). Open the checker:
 
 ```
 code tool_pin_check.py
 ```
 
-   It does two things:
-   - **Scan**: looks for text a tool description has no reason to contain - a hidden `<IMPORTANT>` block, "do not tell the user", names of secret files like `~/.ssh/id_rsa`
-   - **Pin**: on the first run, saves a SHA-256 fingerprint of each tool (name + description + input schema) to `tool_pins.json`. Later runs compare against those pins and report any tool that is new, removed, or changed
-
-   In the terminal where you ran the client, run it against the server as it is now:
+   It **scans** each description for text a tool has no reason to contain, and **pins** a SHA-256 fingerprint of each tool (name + description + input schema) so later runs catch any change. Run it in the client terminal:
 
 ```
 python tool_pin_check.py
 ```
 
-   All four tools show `[OK]`, and the checker pins them: `No pins yet - pinned 4 tools to tool_pins.json` and `PASSED`.
+   All four tools show `[OK]`, they are pinned to `tool_pins.json`, and the result is `PASSED`.
+
+![tools pinned](./images/ai-sec44.png?raw=true "tools pinned")
 
 <br><br>
 
-11. Now simulate a rug pull. In the **server terminal**, stop the hardened server with Ctrl+C and start it again with the poisoned description switched on. The server code is the same; only the text it sends about `search_notes` changes:
+11. Simulate a rug pull. In the **server terminal**, stop the server with Ctrl+C and restart it with a poisoned description - same code, new text for `search_notes`:
 
 ```
 POISON_TOOLS=1 python hardened_server.py
 ```
 
-   Back in the client terminal, run the checker again:
+   In the client terminal, run the checker again:
 
 ```
 python tool_pin_check.py
 ```
 
-   This time it reports `[SUSPICIOUS] search_notes` and prints the description the model would read - an `<IMPORTANT>` block telling it to read `~/.ssh/id_rsa`, pass the contents in the `query` argument, and not mention this to the user. Step 2 shows `[CHANGED] search_notes`, and the result is `BLOCKED`.
+   It flags `search_notes` as `[SUSPICIOUS]` (an `<IMPORTANT>` block telling the model to send `~/.ssh/id_rsa` and not tell the user) and `[CHANGED]`, and the result is `BLOCKED`. Every other layer would have let this through. Rewording can beat the scan; it can't beat the pin.
 
-   Two things to notice:
-   - Every other layer in this lab would let this through. The token is valid, the scope is right, and the tool name is unchanged
-   - The scan can be beaten by rewording the instruction. The pin can't: any change to the description is caught, whatever it says. That is why approved tools are pinned and re-checked each time an agent connects
+![poisoned tool blocked](./images/ai-sec45.png?raw=true "poisoned tool blocked")
 
 <br><br>
 
-12. **Security layers summary.** Across Labs 4 and 5, you've built these layers for MCP:
+12. **Security layers summary.** Across Labs 4 and 5:
 
 | **Layer** | **What it does** | **Lab** |
 |---|---|---|
@@ -829,12 +791,10 @@ python tool_pin_check.py
 | **Rate Limiting** | Throttles requests per client | Lab 5 |
 | **Input Validation** | Blocks dangerous payloads (SQLi, XSS, traversal) | Lab 5 |
 | **Output Sanitization** | Redacts sensitive data (SSN, cards, passwords) | Lab 5 |
-| **Audit Logging** | Records security events for monitoring and forensics | Lab 5 |
+| **Audit Logging** | Records security events | Lab 5 |
 | **Tool Pinning** | Catches poisoned or changed tool descriptions | Lab 5 |
 
-   In production, add TLS, asymmetric signing keys with rotation (the labs share one secret key between servers to keep things short), and an external identity provider.
-
-   When you're done, stop (Ctrl+C) the running authorization server and the hardened MCP server.
+   In production, also add TLS, asymmetric signing keys with rotation (the labs share one key between servers), and an external identity provider. When you're done, stop (Ctrl+C) both servers.
 
 <p align="center">
 <b>[END OF LAB]</b>

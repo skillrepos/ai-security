@@ -14,7 +14,7 @@ import asyncio
 import httpx
 
 AUTH_SERVER  = "http://127.0.0.1:9000/token"
-MCP_ENDPOINT = "http://127.0.0.1:8000/mcp/"
+MCP_ENDPOINT = "http://127.0.0.1:8000/mcp"
 
 
 async def get_token(client_id: str, secret: str) -> str:

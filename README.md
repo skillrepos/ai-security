@@ -19,6 +19,8 @@ Click here ➡️  [![Open in GitHub Codespaces](https://github.com/codespaces/b
 
 This will run for a long time while it gets everything ready.
 
+If VS Code asks **"Do you trust the authors of the files in this folder?"**, click **Trust Folder & Continue**. The setup scripts don't run until you do.
+
 After the initial startup, it will run a script to setup the python environment and install needed python pieces. This will take several more minutes to run. 
 The codespace is ready to use when you see a screen like the one shown below in its terminal.
 

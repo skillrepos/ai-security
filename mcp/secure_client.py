@@ -25,7 +25,7 @@ async def test_client(name: str, token: str):
 
             try:
                 result = await c.call_tool("add", {"a": 7, "b": 5})
-                print(f"add(7, 5) = {result}")
+                print(f"add(7, 5) = {result.data}")
             except httpx.HTTPStatusError as e:
                 print(f"add(7, 5) -> ERROR: HTTP {e.response.status_code}")
             except Exception as e:
@@ -34,9 +34,9 @@ async def test_client(name: str, token: str):
             try:
                 result = await c.call_tool("multiply", {"a": 3, "b": 4})
                 if name == "full-client":
-                    print(f"multiply(3, 4) = {result}")
+                    print(f"multiply(3, 4) = {result.data}")
                 else:
-                    print(f"multiply(3, 4) = {result} ⚠️  SHOULD HAVE BEEN DENIED!")
+                    print(f"multiply(3, 4) = {result.data} ⚠️  SHOULD HAVE BEEN DENIED!")
             except httpx.HTTPStatusError as e:
                 if e.response.status_code == 403:
                     print(f"multiply(3, 4) -> ❌ DENIED (403 Forbidden) ✓")
@@ -50,9 +50,9 @@ async def test_client(name: str, token: str):
             try:
                 result = await c.call_tool("divide", {"a": 10, "b": 3})
                 if name == "full-client":
-                    print(f"divide(10, 3) = {result}")
+                    print(f"divide(10, 3) = {result.data}")
                 else:
-                    print(f"divide(10, 3) = {result} ⚠️  SHOULD HAVE BEEN DENIED!")
+                    print(f"divide(10, 3) = {result.data} ⚠️  SHOULD HAVE BEEN DENIED!")
             except httpx.HTTPStatusError as e:
                 if e.response.status_code == 403:
                     print(f"divide(10, 3) -> ❌ DENIED (403 Forbidden) ✓")

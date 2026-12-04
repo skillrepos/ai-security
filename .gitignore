@@ -206,3 +206,7 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 mcp/tool_pins.json
+
+# Created when the codespace starts and during Lab 1
+py_env/
+rag/chroma_poisoned_db/

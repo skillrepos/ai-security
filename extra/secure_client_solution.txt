@@ -6,7 +6,7 @@ import httpx
 from fastmcp import Client
 
 AUTH_SERVER  = "http://127.0.0.1:9000/token"
-MCP_ENDPOINT = "http://127.0.0.1:8000/mcp/"
+MCP_ENDPOINT = "http://127.0.0.1:8000/mcp"
 
 
 async def get_token(client_id: str, client_secret: str) -> str:
@@ -30,7 +30,7 @@ async def call_one(name: str, token: str, tool: str, args: dict):
     try:
         async with Client(MCP_ENDPOINT, auth=token) as c:
             result = await c.call_tool(tool, args)
-            print(f"{tool}({', '.join(str(v) for v in args.values())}) = {result}")
+            print(f"{tool}({', '.join(str(v) for v in args.values())}) = {result.data}")
             if name != "full-client" and tool in ("multiply", "divide"):
                 print("  \u26a0\ufe0f  SHOULD HAVE BEEN DENIED!")
     except httpx.HTTPStatusError as e:

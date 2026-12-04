@@ -6,10 +6,10 @@ import httpx
 from fastmcp import Client
 
 AUTH_SERVER   = "http://127.0.0.1:9000/token"
-MCP_ENDPOINT  = "http://127.0.0.1:8000/mcp/"
-# Raw JSON-RPC posts go to the un-slashed path: Starlette 307-redirects
-# /mcp/ -> /mcp, and httpx does not follow redirects by default.
-RAW_ENDPOINT  = "http://127.0.0.1:8000/mcp"
+# No trailing slash: the server redirects /mcp/ to /mcp, and a redirected
+# call would pass through the security checks (and the audit log) twice.
+MCP_ENDPOINT  = "http://127.0.0.1:8000/mcp"
+RAW_ENDPOINT  = MCP_ENDPOINT   # used for the raw HTTP requests in Scenarios 3-4
 # Streamable HTTP requires the client to accept both content types.
 RAW_HEADERS   = {"Content-Type": "application/json",
                  "Accept": "application/json, text/event-stream"}
