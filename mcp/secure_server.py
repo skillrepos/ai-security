@@ -15,7 +15,7 @@ import uvicorn
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 # ─── JWT settings (must match auth_server.py) ────────────────────
-SECRET_KEY = "mcp-lab-secret"
+SECRET_KEY = "mcp-lab-secret-key-change-me-in-production"  # must match the auth server (32+ characters)
 ALGORITHM  = "HS256"
 AUDIENCE   = "mcp-lab"
 # ─────────────────────────────────────────────────────────────────

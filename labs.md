@@ -2,7 +2,7 @@
 ## Building safe, trustworthy, and resilient AI systems
 ## Session labs
 
-## Revision 1.20 - 12/04/26
+## Revision 1.21 - 12/13/26
 
 
 **Assembling Code**
@@ -730,6 +730,8 @@ python hardened_client.py
    - **Scenario 1**: `add(3, 4) = 7`
    - **Scenario 2**: Alice's and Bob's records come back with `[SSN-REDACTED]`, `[CARD-REDACTED]` and `password: [REDACTED]`
 
+![scenarios 1 and 2](./images/ai-sec46.png?raw=true "scenarios 1 and 2")
+
 <br><br>
 
 8. Continue down the output:
@@ -738,11 +740,15 @@ python hardened_client.py
    - **Scenario 4**: the XSS and `DROP TABLE` arguments both get `400` "blocked dangerous pattern"
    - **Scenario 5**: the audit log shows the last `add` calls, the `RATE_LIMITED` and `INPUT_BLOCKED` events, and the audit-log call itself
 
-![hardened client running](./images/ae131.png?raw=true "hardened client running") 
+![rate limiting and input validation](./images/ae131.png?raw=true "rate limiting and input validation") 
+
+![audit log](./images/ai-sec47.png?raw=true "audit log")
 
 <br><br>
 
 9. Look at the **server terminal**: each `[AUDIT]` line shows the time, the client (from the JWT `sub` claim), the action and the details.
+
+![server audit lines](./images/ai-sec48.png?raw=true "server audit lines")
 
    **Steps 10-12 are optional.** If you are skipping them, stop (Ctrl+C) both the authorization server and the hardened MCP server now. This is the end of the required part of the lab.
 

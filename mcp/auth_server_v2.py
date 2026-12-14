@@ -11,7 +11,8 @@ import jwt
 from jwt import PyJWTError as JWTError
 import uvicorn
 
-SECRET_KEY = "mcp-lab-secret"          # symmetric key shared with the MCP server
+# At least 32 characters: shorter HS256 keys are weak, and the JWT library warns on every call.
+SECRET_KEY = "mcp-lab-secret-key-change-me-in-production"  # symmetric key shared with the MCP server
 ALGORITHM  = "HS256"
 AUDIENCE   = "mcp-lab"
 EXPIRES_IN = 3600                      # 1 hour
