@@ -18,7 +18,7 @@ import uvicorn
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
-# ─── JWT settings (must match auth_server.py) ────────────────────
+# ─── JWT settings (must match auth_server_v2.py) ─────────────────
 SECRET_KEY = "mcp-lab-secret"
 ALGORITHM  = "HS256"
 AUDIENCE   = "mcp-lab"
@@ -139,16 +139,6 @@ class HardenedMiddleware(BaseHTTPMiddleware):
             except json.JSONDecodeError:
                 pass
 
-        allowed, remaining = _check_rate_limit(client_id)
-        if not allowed:
-            _audit(client_id, "RATE_LIMITED")
-            return JSONResponse(
-                status_code=429,
-                content={"detail": f"Rate limit exceeded. "
-                                   f"Max {RATE_LIMIT_MAX} tool calls "
-                                   f"per {RATE_LIMIT_WINDOW}s."},
-                headers={"Retry-After": str(RATE_LIMIT_WINDOW)}
-            )
         if request.method == "POST":
             body = await request.body()
             try:

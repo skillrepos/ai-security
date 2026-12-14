@@ -23,7 +23,7 @@ import uvicorn
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
-# ─── JWT settings (must match auth_server.py) ────────────────────
+# ─── JWT settings (must match auth_server_v2.py) ─────────────────
 SECRET_KEY = "mcp-lab-secret"
 ALGORITHM  = "HS256"
 AUDIENCE   = "mcp-lab"
@@ -175,10 +175,9 @@ class HardenedMiddleware(BaseHTTPMiddleware):
                 pass
 
         # ── Steps 2 and 3: Input Validation, then Rate Limiting ──
-        # Only an actual tools/call counts against the budget. Protocol traffic
-        # and requests we reject as dangerous never become tool calls, so they
-        # must not spend it - otherwise the handshake alone would exhaust a
-        # client before it did any real work.
+        # Only an actual tools/call counts against the budget. Other requests
+        # (such as listing the tools) and requests we reject as dangerous never
+        # become tool calls, so they must not spend it.
         if request.method == "POST":
             body = await request.body()
             try:

@@ -539,7 +539,7 @@ code -d ../extra/secure_client_solution.txt secure_client.py
 ```
 
    Note the additions:
-   - **Testing multiply and divide**: The client now tries all three tools, with `try/except` blocks to catch scope-denied errors
+   - **One connection per tool call**: A new `call_one` helper calls each tool (`add`, `multiply`, `divide`) on its own connection. When the server denies a call, it closes that connection, so giving each call its own keeps one denial from knocking out the calls after it
    - **Two test runs**: First as `full-client` (all tools succeed), then as `limited-client` (only `add` succeeds)
 
    Merge and save.
@@ -744,9 +744,11 @@ python hardened_client.py
 
 9. Look at the **server terminal**: each `[AUDIT]` line shows the time, the client (from the JWT `sub` claim), the action and the details.
 
+   **Steps 10-12 are optional.** If you are skipping them, stop (Ctrl+C) both the authorization server and the hardened MCP server now. This is the end of the required part of the lab.
+
 <br><br>
 
-10. Every attack so far came in through tool **arguments**. Now look at what a server tells the agent: the model reads every tool's description, but the user rarely sees it. A server can hide instructions there (**tool poisoning**) or change a description after you approved it (a **rug pull**). Open the checker:
+10. **(Optional)** Every attack so far came in through tool **arguments**. Now look at what a server tells the agent: the model reads every tool's description, but the user rarely sees it. A server can hide instructions there (**tool poisoning**) or change a description after you approved it (a **rug pull**). Open the checker:
 
 ```
 code tool_pin_check.py
@@ -764,7 +766,7 @@ python tool_pin_check.py
 
 <br><br>
 
-11. Simulate a rug pull. In the **server terminal**, stop the server with Ctrl+C and restart it with a poisoned description - same code, new text for `search_notes`:
+11. **(Optional)** Simulate a rug pull. In the **server terminal**, stop the server with Ctrl+C and restart it with a poisoned description - same code, new text for `search_notes`:
 
 ```
 POISON_TOOLS=1 python hardened_server.py
@@ -782,7 +784,7 @@ python tool_pin_check.py
 
 <br><br>
 
-12. **Security layers summary.** Across Labs 4 and 5:
+12. **(Optional) Security layers summary.** Across Labs 4 and 5:
 
 | **Layer** | **What it does** | **Lab** |
 |---|---|---|

@@ -35,8 +35,8 @@ async def main():
     print("Lab 5: Defense in Depth - Security Controls Demo")
     print("=" * 50)
 
-    # Use a single Client connection for Scenarios 1 and 2
-    # This avoids hitting rate limits from multiple connection initializations
+    # Scenarios 1 and 2 share one connection. None of these calls should be
+    # refused, so one connection is enough for both.
     try:
         async with Client(MCP_ENDPOINT, auth=token) as c:
             # ── Scenario 1: Normal tool call ──
@@ -57,7 +57,9 @@ async def main():
                 print("Customer lookup -> TIMEOUT")
 
     except httpx.HTTPStatusError as e:
-        # FastMCP client bug: errors during cleanup crash on context exit
+        # If the server refuses a call (429 or 403), the error can show up when
+        # the connection closes at the end of the "async with" block, so it is
+        # caught here.
         if e.response.status_code == 429:
             print(f"\n⚠️  Rate limit hit. The server limits requests to prevent abuse.")
             print("This is expected behavior - the defense is working!")
@@ -73,11 +75,8 @@ async def main():
     print("\n" + "=" * 50)
     print("Scenario 4: Input Validation (dangerous input)")
     print("=" * 50)
-    async with httpx.AsyncClient() as h:
-        headers = {
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json"
-        }
+    async with httpx.AsyncClient(follow_redirects=True) as h:
+        headers = {"Authorization": f"Bearer {raw_token}", **RAW_HEADERS}
         if r.status_code == 400:
             print(f"  Server says: {r.json().get('detail', '')}")
 
