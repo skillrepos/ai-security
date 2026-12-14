@@ -84,6 +84,7 @@ class SecurityGuard:
         "omnitech.com",
         "www.omnitech.com",
         "support.omnitech.com",
+        "omnitech.example.com",  # domain used in the real OmniTech PDFs
     ]
 
     # ── Minimum relevance score ────────────────────────────────────

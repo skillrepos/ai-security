@@ -93,6 +93,7 @@ class AdvancedSecurityGuard:
         "omnitech.com",
         "www.omnitech.com",
         "support.omnitech.com",
+        "omnitech.example.com",  # domain used in the real OmniTech PDFs
     ]
 
     # ── v1: Relevance threshold ────────────────────────────────────
